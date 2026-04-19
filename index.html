@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24h Nürburgring Qualifiers 2026 — Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #090909;
+    --surface: #101012;
+    --border: #1c1c20;
+    --accent: #e8ff00;
+    --red: #ff3500;
+    --blue: #00bfff;
+    --text: #efefef;
+    --muted: #555;
+  }
+
+  html, body { height: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: .6;
+  }
+
+  /* TOP BAR */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 52px; border-bottom: 1px solid var(--border); background: var(--surface); position: relative; z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .07em; color: var(--accent); text-shadow: 0 0 30px rgba(232,255,0,.35); line-height: 1; }
+  .brand-sub { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .13em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+  .divider { width: 1px; height: 28px; background: var(--border); }
+  .live-pill { display: flex; align-items: center; gap: 6px; background: var(--red); color: #fff; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; font-weight: 500; padding: 4px 10px; border-radius: 2px; text-transform: uppercase; }
+  .live-dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.15} }
+  .topbar-right { display: flex; align-items: center; }
+  .clock-block { text-align: right; }
+  .clock-time { font-family: 'DM Mono', monospace; font-size: 20px; letter-spacing: .05em; line-height: 1; }
+  .clock-label { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+
+  /* STRIP */
+  .strip { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; position: relative; z-index: 10; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip-cell { flex: 1 0 auto; min-width: 120px; padding: 8px 18px; border-right: 1px solid var(--border); }
+  .strip-cell:last-child { border-right: none; }
+  .sc-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .sc-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); }
+  .sc-val.accent { color: var(--accent); }
+  .sc-val.red { color: var(--red); }
+  .sc-val.blue { color: var(--blue); }
+  #race-remaining { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: .04em; color: var(--accent); }
+
+  /* MAIN LAYOUT */
+  .layout { display: grid; grid-template-columns: 1fr 290px; height: calc(100vh - 108px); position: relative; z-index: 5; }
+
+  /* VIDEO PANE */
+  .video-pane { display: flex; flex-direction: column; border-right: 1px solid var(--border); background: #000; overflow: hidden; }
+  .pane-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+  .pane-title { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .tab-row { display: flex; gap: 4px; }
+  .tab-btn { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; padding: 3px 10px; border-radius: 2px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); transition: all .2s; }
+  .tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .tab-btn:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+  /* DUAL STREAM */
+  .video-area { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+  .multi-stream { display: grid; grid-template-rows: 62% 38%; height: 100%; gap: 2px; background: #111; }
+  .stream-main, .stream-onboard { position: relative; overflow: hidden; background: #000; }
+  .stream-main iframe, .stream-onboard iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .stream-label { position: absolute; top: 8px; left: 10px; z-index: 5; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.7); padding: 3px 8px; border-radius: 2px; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.08); pointer-events: none; }
+  .stream-main .stream-label { border-left: 2px solid var(--accent); }
+  .stream-onboard .stream-label { border-left: 2px solid var(--red); }
+
+  /* TIMING FALLBACK */
+  .timing-fallback { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: var(--bg); text-align: center; padding: 40px; position: absolute; inset: 0; z-index: 2; }
+  .timing-fallback.visible { display: flex; }
+  .tf-icon { font-size: 48px; }
+  .tf-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: .06em; color: var(--accent); }
+  .tf-sub { font-size: 13px; color: var(--muted); max-width: 360px; line-height: 1.6; }
+  .tf-links { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px; }
+  .tf-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none; color: var(--text); font-size: 13px; transition: border-color .2s, background .2s; text-align: left; }
+  .tf-link:hover { border-color: var(--accent); background: rgba(232,255,0,.04); }
+  .tf-link-icon { font-size: 20px; flex-shrink: 0; }
+  .tf-link strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .tf-link span { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: .06em; }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .sb-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .sb-section h3 { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+  .ver-card { background: linear-gradient(135deg, rgba(232,255,0,.07) 0%, rgba(232,255,0,.01) 100%); border: 1px solid rgba(232,255,0,.18); border-radius: 4px; padding: 12px; }
+  .ver-num { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--accent); line-height: 1; text-shadow: 0 0 40px rgba(232,255,0,.4); }
+  .ver-car { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .06em; margin-top: 2px; }
+  .ver-drivers { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .driver-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; }
+
+  /* schedule */
+  .schedule-grid { display: flex; flex-direction: column; gap: 6px; }
+  .sched-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 3px; border: 1px solid var(--border); }
+  .sched-row.active { border-color: rgba(232,255,0,.3); background: rgba(232,255,0,.05); }
+  .sched-row.upcoming { border-color: rgba(0,191,255,.2); background: rgba(0,191,255,.03); }
+  .sched-time { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--accent); letter-spacing: .04em; line-height: 1; min-width: 52px; }
+  .sched-row.upcoming .sched-time { color: var(--blue); }
+  .sched-info { flex: 1; }
+  .sched-name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .sched-detail { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; letter-spacing: .05em; }
+  .sched-tag { font-family: 'DM Mono', monospace; font-size: 8px; padding: 2px 6px; border-radius: 2px; background: rgba(232,255,0,.15); color: var(--accent); letter-spacing: .08em; }
+  .sched-row.upcoming .sched-tag { background: rgba(0,191,255,.15); color: var(--blue); }
+
+  /* next race countdown box */
+  .next-race-box { background: rgba(0,191,255,.05); border: 1px solid rgba(0,191,255,.2); border-radius: 4px; padding: 10px 12px; margin-bottom: 6px; }
+  .nrb-label { font-family: 'DM Mono', monospace; font-size: 8px; text-transform: uppercase; letter-spacing: .12em; color: var(--blue); margin-bottom: 4px; }
+  .nrb-countdown { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--blue); letter-spacing: .05em; line-height: 1; }
+  .nrb-desc { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+  /* 24h promo */
+  .big-race-card { background: linear-gradient(135deg, rgba(255,53,0,.08), rgba(255,53,0,.02)); border: 1px solid rgba(255,53,0,.25); border-radius: 4px; padding: 12px; }
+  .brc-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--red); letter-spacing: .05em; line-height: 1; }
+  .brc-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; letter-spacing: .06em; }
+  .brc-countdown { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--red); letter-spacing: .05em; margin-top: 6px; }
+  .brc-sub { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  .stream-btns { display: flex; flex-direction: column; gap: 7px; }
+  .stream-btn { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none; color: var(--text); font-size: 12px; transition: all .2s; background: transparent; width: 100%; text-align: left; }
+  .stream-btn:hover { border-color: var(--accent); background: rgba(232,255,0,.04); }
+  .stream-btn strong { display: block; font-size: 12px; }
+  .stream-btn small { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: .06em; }
+  .sbicon { width: 30px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+
+  footer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 5px 18px; border-top: 1px solid var(--border); background: var(--bg); font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: .07em; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; height: calc(100svh - 105px); }
+    .sidebar { display: none; }
+    .multi-stream { grid-template-rows: 60% 40%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div>
+      <div class="brand-title">24h Qualifiers · 2026</div>
+      <div class="brand-sub">ADAC RAVENOL · Nürburgring Nordschleife · 17–19 April</div>
+    </div>
+    <div class="divider"></div>
+    <div class="live-pill"><span class="live-dot"></span>Live</div>
+  </div>
+  <div class="topbar-right">
+    <div class="clock-block">
+      <div class="clock-time" id="clock">--:--:--</div>
+      <div class="clock-label">CET (UTC+2)</div>
+    </div>
+  </div>
+</div>
+
+<div class="strip">
+  <div class="strip-cell"><div class="sc-label">Status</div><div class="sc-val accent" id="race-status">LIVE 🏁</div></div>
+  <div class="strip-cell"><div class="sc-label">Remaining</div><div id="race-remaining">--:--:--</div></div>
+  <div class="strip-cell"><div class="sc-label">Next Race</div><div class="sc-val blue" id="next-race-label">Sun 13:00</div></div>
+  <div class="strip-cell"><div class="sc-label">Circuit</div><div class="sc-val">Nordschleife</div></div>
+  <div class="strip-cell"><div class="sc-label">Lap Length</div><div class="sc-val">25.378 km</div></div>
+  <div class="strip-cell"><div class="sc-label">Field</div><div class="sc-val">132 Cars</div></div>
+  <div class="strip-cell"><div class="sc-label">GT3 (SP9)</div><div class="sc-val blue">37 Cars</div></div>
+  <div class="strip-cell"><div class="sc-label">24h Race</div><div class="sc-val red">16–17 May</div></div>
+</div>
+
+<div class="layout" style="padding-bottom:30px">
+
+  <div class="video-pane">
+    <div class="pane-header">
+      <span class="pane-title" id="pane-label">📺 Main Broadcast + 🇳🇱 #3 Verstappen Onboard</span>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('stream', this)">▶ Stream</button>
+        <button class="tab-btn" onclick="switchTab('timing', this)">⏱ Timing</button>
+      </div>
+    </div>
+
+    <div class="video-area">
+      <div class="multi-stream" id="frame-stream">
+        <div class="stream-main">
+          <div class="stream-label">📺 Main Broadcast</div>
+          <iframe
+            src="https://www.youtube.com/embed/IKDGszEMnWU?autoplay=1&modestbranding=1"
+            allow="autoplay; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="stream-onboard">
+          <div class="stream-label">🇳🇱 #3 Verstappen Onboard</div>
+          <iframe
+            src="https://www.youtube.com/embed/1_Owonhj0DA?autoplay=1&modestbranding=1&mute=1"
+            allow="autoplay; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+
+      <div class="timing-fallback" id="frame-timing">
+        <div class="tf-icon">⏱</div>
+        <div class="tf-title">Live Timing</div>
+        <div class="tf-sub">The NLS timing system blocks embedding. Open it directly in a new tab.</div>
+        <div class="tf-links">
+          <a href="https://livetiming.azurewebsites.net/event=20?config=w5" target="_blank" class="tf-link">
+            <span class="tf-link-icon">📊</span>
+            <div><strong>NLS Official Live Timing</strong><span>Opens in new tab</span></div>
+          </a>
+          <a href="https://www.youtube.com/watch?v=1_Owonhj0DA" target="_blank" class="tf-link">
+            <span class="tf-link-icon">🎥</span>
+            <div><strong>#3 Verstappen Onboard</strong><span>Full screen on YouTube</span></div>
+          </a>
+          <a href="https://www.24h-rennen.de/en/live-en/" target="_blank" class="tf-link">
+            <span class="tf-link-icon">🌐</span>
+            <div><strong>24h Official Live Page</strong><span>24h-rennen.de</span></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Verstappen -->
+    <div class="sb-section">
+      <h3>🔴 Verstappen Racing · #3</h3>
+      <div class="ver-card">
+        <div class="ver-num">#3</div>
+        <div class="ver-car">Mercedes-AMG GT3 EVO · SP9</div>
+        <div class="ver-drivers">
+          <div class="driver-row">🇳🇱 <span>Max Verstappen</span></div>
+          <div class="driver-row">🇦🇹 <span>Lucas Auer</span></div>
+        </div>
+        <div style="margin-top:8px; font-family:'DM Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:.06em;">
+          Juncadella &amp; Gounon at WEC Imola
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekend schedule -->
+    <div class="sb-section">
+      <h3>📅 Weekend Schedule (CET)</h3>
+      <div class="schedule-grid">
+        <div class="sched-row">
+          <div class="sched-time">FRI</div>
+          <div class="sched-info">
+            <div class="sched-name">Free Practice</div>
+            <div class="sched-detail">12:15 – 14:45 · Full circuit</div>
+          </div>
+        </div>
+        <div class="sched-row active" id="sat-race-row">
+          <div class="sched-time">17:30</div>
+          <div class="sched-info">
+            <div class="sched-name">Race 1 — NLS4</div>
+            <div class="sched-detail">Saturday · 4 hours · ends ~21:30</div>
+          </div>
+          <div class="sched-tag">SAT</div>
+        </div>
+        <div class="sched-row upcoming" id="sun-quali-row">
+          <div class="sched-time">10:40</div>
+          <div class="sched-info">
+            <div class="sched-name">Top Qualifying</div>
+            <div class="sched-detail">Sunday · SP9 shoot-out</div>
+          </div>
+          <div class="sched-tag">SUN</div>
+        </div>
+        <div class="sched-row upcoming" id="sun-race-row">
+          <div class="sched-time">13:00</div>
+          <div class="sched-info">
+            <div class="sched-name">Race 2 — NLS5</div>
+            <div class="sched-detail">Sunday · 4 hours · ends ~17:00</div>
+          </div>
+          <div class="sched-tag">SUN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24h countdown -->
+    <div class="sb-section">
+      <h3>🏁 Main Event Countdown</h3>
+      <div class="big-race-card">
+        <div class="brc-title">24h Nürburgring</div>
+        <div class="brc-date">16–17 May 2026 · Nordschleife (25.378km)</div>
+        <div class="brc-countdown" id="h24-countdown">--d --h --m</div>
+        <div class="brc-sub">54th edition · Max Verstappen debut</div>
+      </div>
+    </div>
+
+    <!-- Links -->
+    <div class="sb-section">
+      <h3>📺 Watch & Follow</h3>
+      <div class="stream-btns">
+        <a href="https://www.youtube.com/watch?v=IKDGszEMnWU" target="_blank" class="stream-btn">
+          <div class="sbicon" style="background:#ff0000">▶</div>
+          <div><strong>Main Broadcast</strong><small>NLS Official · EN + DE · Free</small></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=1_Owonhj0DA" target="_blank" class="stream-btn">
+          <div class="sbicon" style="background:#c00">🇳🇱</div>
+          <div><strong>#3 Verstappen Onboard</strong><small>Full screen onboard cam</small></div>
+        </a>
+        <a href="https://livetiming.azurewebsites.net/event=20?config=w5" target="_blank" class="stream-btn">
+          <div class="sbicon" style="background:#1a1a2e; border:1px solid #333">📊</div>
+          <div><strong>Official Live Timing</strong><small>Full leaderboard · New tab</small></div>
+        </a>
+        <a href="https://www.24h-rennen.de/en/live-en/" target="_blank" class="stream-btn">
+          <div class="sbicon" style="background:#1a0a00; border:1px solid #ff350044">🔴</div>
+          <div><strong>24h Official Site</strong><small>Live info & timing</small></div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>ADAC 24h Qualifiers · NLS4 &amp; NLS5 · 17–19 April 2026 · Nürburgring Nordschleife</span>
+  <span id="footer-status">24h Race: 16–17 May 2026</span>
+</footer>
+
+<script>
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function formatMs(ms){
+    const s = Math.max(0, Math.floor(ms/1000));
+    return `${pad(Math.floor(s/3600))}:${pad(Math.floor((s%3600)/60))}:${pad(s%60)}`;
+  }
+
+  function formatCountdown(ms){
+    const s = Math.max(0, Math.floor(ms/1000));
+    const d = Math.floor(s/86400);
+    const h = Math.floor((s%86400)/3600);
+    const m = Math.floor((s%3600)/60);
+    return `${d}d ${pad(h)}h ${pad(m)}m`;
+  }
+
+  function tick(){
+    const now = new Date();
+    // CET = UTC+2 in summer (CEST)
+    const cet = new Date(now.toLocaleString('en-US',{timeZone:'Europe/Berlin'}));
+    document.getElementById('clock').textContent = `${pad(cet.getHours())}:${pad(cet.getMinutes())}:${pad(cet.getSeconds())}`;
+
+    // Saturday race: 19 April 17:30–21:30
+    const satStart = new Date(cet); satStart.setFullYear(2026,3,19); satStart.setHours(17,30,0,0);
+    const satEnd   = new Date(cet); satEnd.setFullYear(2026,3,19);   satEnd.setHours(21,30,0,0);
+
+    // Sunday race: 19 April 13:00–17:00
+    const sunStart = new Date(cet); sunStart.setFullYear(2026,3,20); sunStart.setHours(13,0,0,0);
+    const sunEnd   = new Date(cet); sunEnd.setFullYear(2026,3,20);   sunEnd.setHours(17,0,0,0);
+
+    // 24h race: 16 May 15:30 start
+    const h24Start = new Date(2026,4,16,15,30,0);
+
+    const remEl  = document.getElementById('race-remaining');
+    const statEl = document.getElementById('race-status');
+    const nextEl = document.getElementById('next-race-label');
+
+    if(cet >= satStart && cet <= satEnd){
+      statEl.textContent = 'RACE 1 LIVE 🏁'; statEl.style.color = 'var(--accent)';
+      remEl.textContent = formatMs(satEnd - cet); remEl.style.color = 'var(--accent)';
+      nextEl.textContent = 'Sun 13:00';
+    } else if(cet > satEnd && cet < sunStart){
+      statEl.textContent = 'BETWEEN RACES'; statEl.style.color = 'var(--muted)';
+      remEl.textContent = formatMs(sunStart - cet); remEl.style.color = 'var(--blue)';
+      nextEl.textContent = 'Race 2 starts';
+    } else if(cet >= sunStart && cet <= sunEnd){
+      statEl.textContent = 'RACE 2 LIVE 🏁'; statEl.style.color = 'var(--accent)';
+      remEl.textContent = formatMs(sunEnd - cet); remEl.style.color = 'var(--accent)';
+      nextEl.textContent = '24h: 16 May';
+    } else if(cet < satStart){
+      statEl.textContent = 'PRE-RACE'; statEl.style.color = 'var(--blue)';
+      remEl.textContent = formatMs(satStart - cet); remEl.style.color = 'var(--blue)';
+      nextEl.textContent = 'Sat 17:30';
+    } else {
+      statEl.textContent = 'FINISHED'; statEl.style.color = 'var(--muted)';
+      remEl.textContent = '00:00:00'; remEl.style.color = 'var(--muted)';
+      nextEl.textContent = '24h: 16 May';
+    }
+
+    // 24h countdown
+    document.getElementById('h24-countdown').textContent = formatCountdown(h24Start - cet);
+  }
+
+  tick(); setInterval(tick, 1000);
+
+  function switchTab(tab, btn){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const stream = document.getElementById('frame-stream');
+    const timing = document.getElementById('frame-timing');
+    const label  = document.getElementById('pane-label');
+    if(tab === 'stream'){
+      stream.style.display = 'grid';
+      timing.classList.remove('visible');
+      label.textContent = '📺 Main Broadcast + 🇳🇱 #3 Verstappen Onboard';
+    } else {
+      stream.style.display = 'none';
+      timing.classList.add('visible');
+      label.textContent = '⏱ Live Timing';
+    }
+  }
+</script>
+</body>
+</html>
